@@ -255,13 +255,13 @@ Složka: projdi názvy souborů, a když k nim máš přístup, i jejich obsah. 
 4. KAM S VÝSLEDKEM
 Na konci navrhni, kam výsledek uložit, aby ho AI příště našla: do zdrojů projektu nebo notebooku v mém nástroji, do konkrétní složky, nebo jako aktualizaci popisu projektu. Navrhni i název souboru. Když nevíš, jaké projekty mám, zeptej se.`},
 {id:"styl",tag:"Psaní",t:"Můj styl psaní",d:"Pro každého, komu texty od AI zní cize a kdo je pořád přepisuje. AI z vašich textů popíše styl, napíše zkušební text a připraví pravidla k uložení.",
-w:"Do nového chatu v nástroji, ve kterém píšete nejčastěji. Do promptu nic nedoplňujete. Když má AI přístup k vaší poště nebo souborům, najde si texty sama, jinak vás o ně požádá.",
+w:"Do nového chatu v nástroji, ve kterém píšete nejčastěji. Do promptu nic nedoplňujete. AI se nejdřív zeptá, ze kterých textů má vycházet. Ve vaší poště ani souborech sama nehledá.",
 o:"Pravidla vašeho stylu v jednom bloku ke zkopírování, dvě ukázky a doporučení, kam je uložit.",
 p:`Popiš můj styl psaní a udělej z něj pravidla, podle kterých budeš psát za mě.
 
 MOJE TEXTY
-1. Nejdřív zjisti, k čemu máš přístup: moje odeslaná pošta, dokumenty, poznámky, předchozí konverzace nebo paměť. Když tam najdeš texty, které jsem napsal(a) já, vyber tři až pět různých. Ukaž mi jejich seznam s druhem textu, adresátem a datem. Zeptej se, jestli je můžeš použít. Počkej.
-2. Když přístup nemáš nebo tam moje texty nejsou, řekni mi to jednou větou. Požádej mě o tři až pět textů, které se mi povedly. Ke každému ti napíšu, co to je, třeba „e-mail kolegům“, „pokyny studentům“ nebo „abstrakt“. Počkej.
+1. Nejdřív se mě zeptej, z čeho máš vycházet: jestli ti tři až pět textů vložím, nebo ti ukážu konkrétní zprávy, dokumenty či složku, ke kterým máš přístup. Dokud ti to neřeknu, v mé poště, souborech ani paměti nic nehledej. Počkej.
+2. Když texty vložím, ke každému ti napíšu, co to je, třeba „e-mail kolegům“, „pokyny studentům“ nebo „abstrakt“. Když ti ukážu zdroj, vyber z něj jen tři až pět různých textů, ukaž mi jejich seznam s druhem textu, adresátem a datem a zeptej se, jestli je můžeš použít. Počkej.
 3. Používej jen texty, které jsem psal(a) já. Odpovědi jiných lidí, přeposlané zprávy a texty od AI vynech. Styl nevymýšlej.
 
 POSTUP
@@ -338,7 +338,7 @@ const PR=[
 {t:"Bez kontextu odpovídá AI obecně",d:"Řekněte jí, pro koho a k čemu výstup je a z jakých zdrojů má vycházet.",l:["kontext"]},
 {t:"AI si nepamatuje, co jste jí neuložili",d:"Na nový úkol nový chat. Co funguje, zapište a příště načtěte.",l:["kontext"]},
 {t:"AI jako oponent, kritik nebo tutor",d:"Pro vás i pro studenty. Nechte ji hledat slabá místa, ne jen psát.",l:["zpetna"]},
-{t:"Nejdřív malý vzorek",d:"Postup vylaďte na pár řádcích dat, pak teprve na celém souboru. Nepublikovaná data jen ve schváleném prostředí.",l:[]}
+{t:"Nejdřív malý vzorek",d:"Postup vylaďte na pár řádcích dat, pak teprve na celém souboru. Nepublikovaná data jen ve schváleném prostředí.",l:["E1"]}
 ]},
 {g:"Setkání 2 · Jak pracovat s podklady a ověřovat výsledky",items:[
 {t:"AI vidí jen to, co dostane",d:"Dejte jí celý skutečný podklad. Co chybí, AI neví, a neřekne vám to.",l:["A1","podklad"]},
