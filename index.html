@@ -309,7 +309,7 @@ p:"Tady je výstup k [úkolu]: [text, analýza, skript nebo schéma]. Nic neupra
 p:"Pomoz mi z úkolu [popis] udělat malý pokus. Navrhni, co přesně vyzkouším, na jakém skutečném vstupu, jak poznám, že to funguje, a co si zapíšu. Ptej se po jedné. Navrhni nejmenší rozumný pokus, ne celý systém.",s:[],n:[]}
 ];
 const PR=[
-{g:"Z úvodního setkání",items:[
+{g:"Z 1. setkání",items:[
 {t:"AI přidejte k tomu, co už děláte",d:"Nejde o novou práci navíc, ale o lepší cestu k té, kterou děláte teď.",l:["nastav"]},
 {t:"Sval i mozek",d:"Nechte AI nejen dělat úkoly, ale i navrhnout, jak se k cíli dostat.",l:["B1"]},
 {t:"Bez kontextu odpovídá AI obecně",d:"Řekněte jí, pro koho a k čemu výstup je a z jakých zdrojů má vycházet.",l:["kontext"]},
@@ -317,7 +317,7 @@ const PR=[
 {t:"AI jako oponent, kritik nebo tutor",d:"Pro vás i pro studenty. Nechte ji hledat slabá místa, ne jen psát.",l:["zpetna"]},
 {t:"Nejdřív malý vzorek",d:"Postup vylaďte na pár řádcích dat, pak teprve na celém souboru. Nepublikovaná data jen ve schváleném prostředí.",l:[]}
 ]},
-{g:"Z 1. setkání",items:[
+{g:"Z 2. setkání",items:[
 {t:"AI vidí jen to, co dostane",d:"Dejte jí celý skutečný podklad. Co chybí, AI neví, a neřekne vám to.",l:["A1","podklad"]},
 {t:"Jeden vstup, mnoho výstupů",d:"Z jednoho přepisu může vzniknout zápis, tabulka, prezentace i otázky.",l:["schuzka"]},
 {t:"Co děláte víckrát, uložte jako postup nebo skill",d:"Prompt, ověřený postup, skill: příště nezačínáte od nuly a můžete ho předat dál.",l:["styl","B1"]},
@@ -328,8 +328,8 @@ const PR=[
 const ALL=[...P1,...P2];
 const G=[
  {id:"prompty-kontext",t:"Kontext, podklady a kontrola",d:"Delší prompty, které vás provedou celým postupem.",items:P1,ic:"layers"},
- {id:"prompty-setkani-1",t:"Z 1. setkání",d:"Krátké prompty ze slidů. Na slidech je najdete pod stejným označením.",items:P2,ic:"cal"}];
-const PRID=["principy-uvod","principy-1"];
+ {id:"prompty-setkani-2",t:"Z 2. setkání",d:"Krátké prompty ze slidů. Na slidech je najdete pod stejným označením.",items:P2,ic:"cal"}];
+const PRID=["principy-1","principy-2"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const toastEl=document.getElementById("toast");let tt;
