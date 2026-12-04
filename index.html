@@ -6,75 +6,120 @@
 <title>AI v akademické práci</title>
 <style>
 /* VOICE: klidná, střídmá pracovní sada pro akademiky
-   IDEA: rozcestník jako obsah příručky; každý prompt má vlastní stránku s odkazem
-   PICTURE: dlaždice promptů na rozcestníku, na detailu samotný prompt
-   COLOUR and TYPE: navy 173047, tyrkys 086f72, máta e7f3ef, oranž b64a19 jen pro fokus; Segoe UI
-   LAYOUT: rozcestník = mřížka dlaždic ve dvou skupinách; detail = jeden sloupec s tlačítky nahoře */
-:root{color-scheme:light;--navy:#173047;--teal:#086f72;--mint:#e7f3ef;--orange:#b64a19;--white:#fff}
+   IDEA: příručka s levým panelem; každý oddíl i každý prompt má vlastní stránku
+   PICTURE: tmavý panel s oddíly, vpravo jen vybraný obsah
+   COLOUR and TYPE: navy 173047, tyrkys 086f72, máta e7f3ef, oranž b64a19 jen pro fokus; nadpisy Georgia, text Segoe UI
+   LAYOUT: panel 264 px + obsah do 1000 px; na mobilu panel nahoře se sbalitelným menu */
+:root{color-scheme:light;--navy:#173047;--teal:#086f72;--mint:#e7f3ef;--orange:#b64a19;--bg:#f6f9f8;--line:#d6e5e0;--muted:#4a5f70}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--navy);background:var(--white);font:17px/1.65 "Segoe UI",Arial,sans-serif;overflow-x:clip}
+body{margin:0;color:var(--navy);background:var(--bg);font:17px/1.65 "Segoe UI",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;text-wrap:balance}
 a{color:var(--teal);text-underline-offset:4px}
 button{font:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:20;background:#fff;padding:8px 14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
-header{border-bottom:1px solid var(--mint);padding:24px 0 30px}
-.byline{font-size:.9rem;color:var(--teal);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:0}
-.byline a{text-decoration:none}
-h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.12;letter-spacing:-.04em;margin:18px 0 14px}
-.lead{max-width:760px;margin:0 0 20px}
-.btn{border:1px solid var(--teal);background:var(--white);color:var(--teal);border-radius:7px;padding:10px 16px;font-weight:600;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
-.btn.primary{background:var(--teal);color:#fff}
-.btn:hover{background:var(--mint)}.btn.primary:hover{background:#065b5e}
-.actions{display:flex;flex-wrap:wrap;gap:12px}
-.notice{padding:16px 20px;background:var(--mint);border-left:4px solid var(--teal);margin:22px 0 0;max-width:900px}
+/* levý panel */
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+.side{background:var(--navy);color:#fff;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;padding:28px 18px 22px}
+.sidehead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 18px}
+.brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:#fff}
+.logo{width:46px;height:46px;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:.92rem;flex:none}
+.brand b{display:block;font-size:1.02rem;line-height:1.25}
+.brand small{display:block;font-size:.8rem;opacity:.75;margin-top:3px;line-height:1.3}
+.menu{display:none;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:6px 14px;min-height:40px}
+.nlab{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:20px 12px 8px}
+.ni{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none;padding:11px 14px;border-radius:9px;font-size:.95rem;line-height:1.3;margin:2px 0}
+.ni svg{width:18px;height:18px;flex:none}
+.ni:hover{background:rgba(255,255,255,.08)}
+.ni[aria-current]{background:#fff;color:var(--navy);font-weight:600}
+.subs{margin:8px 0 12px 26px;border-left:1px solid rgba(255,255,255,.22)}
+.subs a{display:block;color:rgba(255,255,255,.78);text-decoration:none;padding:7px 10px 7px 14px;font-size:.8rem;line-height:1.35;border-left:2px solid transparent;margin-left:-1.5px}
+.subs a b{display:block;color:#fff;font-size:.83rem;font-weight:600}
+.subs a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.subs a[aria-current]{border-left-color:#9fd3c6;background:rgba(255,255,255,.07);color:#fff}
+.sidefoot{margin-top:auto;padding:22px 12px 0;font-size:.78rem;line-height:1.5;color:rgba(255,255,255,.62)}
+
+/* obsah */
+.topbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;padding:16px clamp(20px,4vw,44px);border-bottom:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.pv::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:8px;vertical-align:middle}
+.content{max-width:1000px;margin:0 auto;padding:52px clamp(20px,5vw,64px) 80px}
+.crumb,.detail .crumb{font-size:.85rem;margin:0 0 22px;color:var(--muted)}
+.crumb a{color:var(--navy);text-decoration:none}.crumb a:hover{text-decoration:underline}
+.eyebrow{font-size:.74rem;letter-spacing:.15em;text-transform:uppercase;color:var(--teal);font-weight:600;margin:0 0 10px}
+h1{font-family:Georgia,Cambria,"Times New Roman",serif;font-weight:400;font-size:clamp(2.1rem,4vw,3rem);line-height:1.12;letter-spacing:-.01em;margin:0 0 16px}
+h2.sec{font-family:Georgia,Cambria,"Times New Roman",serif;font-weight:400;font-size:1.6rem;line-height:1.2;margin:44px 0 6px;scroll-margin-top:24px}
+.lead{font-size:1.12rem;color:#3c5163;max-width:720px;margin:0 0 30px}
+.secp{margin:0 0 18px;color:var(--muted)}
+.dark{background:var(--navy);color:#fff;border-radius:14px;padding:26px 30px;margin:0 0 20px}
+.dark .eyebrow{color:#bfe3d9}
+.dark ul{margin:0;padding-left:20px}.dark li{margin:8px 0}
+.notice{padding:14px 18px;background:var(--mint);border-left:4px solid var(--teal);border-radius:0 8px 8px 0;margin:0 0 8px;font-size:.95rem}
 .notice p{margin:0}
-</style>
-<header><div class="wrap" id="head"></div></header>
-
-<style>
-main{padding:34px 0 70px}
-.grp{margin-bottom:44px}
-.grp>h2{font-size:1.6rem;line-height:1.2;letter-spacing:-.02em}
-.grp>p{margin:6px 0 18px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
-.tile{display:block;text-decoration:none;color:var(--navy);border:1px solid #cfe3dd;border-top:3px solid var(--teal);border-radius:8px;padding:18px 20px 20px;background:#fff;transition:background .15s}
-.tile:hover{background:var(--mint)}
-.eyebrow{font-size:.9rem;color:var(--teal);font-weight:600;margin:0}
-.tile h3{font-size:1.2rem;line-height:1.3;margin:4px 0 6px}
-.tile p.d{margin:0;font-size:.98rem}
-.tile .go{display:block;margin-top:10px;color:var(--teal);font-weight:600;font-size:.95rem}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px 22px;margin-bottom:26px}
-.pr{border-left:3px solid var(--teal);padding:4px 0 4px 16px}
-.pr h3{font-size:1.08rem;line-height:1.35;margin:0 0 4px}
-.pr p{margin:0;font-size:.98rem}
-.pr .try{margin-top:6px;font-size:.92rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.tile{display:flex;flex-direction:column;text-decoration:none;color:var(--navy);border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff;transition:background .15s,border-color .15s}
+.tile:hover{background:var(--mint);border-color:#b9d8cf}
+.tile h3{font-size:1.15rem;line-height:1.3;margin:0 0 6px}
+.tile p.d{margin:0;font-size:.95rem;color:#3c5163}
+.tile .go{margin-top:auto;padding-top:12px;color:var(--teal);font-weight:600;font-size:.92rem}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin-top:40px}
+.box h2{font-size:1.1rem;margin:0 0 6px}
+.box p{margin:0 0 16px;font-size:.95rem;color:#3c5163;max-width:680px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.btn{border:0;background:var(--navy);color:#fff;border-radius:8px;padding:10px 18px;font-weight:600;min-height:44px;font-size:.95rem}
+.btn:hover{background:#0f2333}
+.lnk{border:0;background:none;padding:6px 0;color:var(--navy);text-decoration:underline;text-underline-offset:4px;font-size:.95rem}
+.lnk:hover{color:var(--teal)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.pr{background:#fff;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:0 12px 12px 0;padding:16px 20px}
+.pr h3{font-size:1.04rem;line-height:1.35;margin:0 0 4px}
+.pr p{margin:0;font-size:.95rem;color:#3c5163}
+.pr .try{margin-top:8px;font-size:.88rem}
 .pr .try a{font-weight:600;text-decoration:none}
-.sub{font-size:.9rem;color:var(--teal);font-weight:600;margin:0 0 10px}
-.detail{max-width:900px}
-.back{display:inline-block;margin:0 0 18px;font-weight:600;text-decoration:none}
-.detail h2{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.15;letter-spacing:-.03em;margin:4px 0 10px}
-.detail .d{margin:0 0 18px;max-width:760px}
-.detail h3{font-size:1.05rem;margin:24px 0 6px}
+.detail{max-width:820px}
+.detail>.d{margin:0 0 22px;font-size:1.08rem;color:#3c5163}
+.detail h3{font-size:.74rem;letter-spacing:.15em;text-transform:uppercase;color:var(--teal);margin:30px 0 8px}
 .detail p{margin:0}
-.ptxt{margin:8px 0 0;border:1px solid var(--teal);border-radius:8px;padding:18px 20px;white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.65 "Segoe UI",Arial,sans-serif}
+.ptxt{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.65 "Segoe UI",Arial,sans-serif}
 .detail ol{padding-left:24px;margin:4px 0}.detail li{margin:6px 0}
-.tip{background:var(--mint);border-left:4px solid var(--teal);padding:12px 16px;margin-top:18px}
-.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid var(--mint)}
+.tip{background:var(--mint);border-left:4px solid var(--teal);border-radius:0 8px 8px 0;padding:12px 16px;margin-top:22px!important}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:40px;padding-top:18px;border-top:1px solid var(--line)}
 .pager a{text-decoration:none;font-weight:600}
 .toast{position:fixed;bottom:22px;right:22px;max-width:calc(100vw - 44px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:8px;z-index:10;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
-footer{padding:25px 0;border-top:1px solid var(--mint);font-size:.9rem}
-@media(max-width:520px){.actions .btn{flex:1 1 auto;justify-content:center}}
+.foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+
+@media(max-width:900px){
+ .app{grid-template-columns:1fr}
+ .side{position:sticky;top:0;z-index:5;height:auto;max-height:100vh;padding:12px 16px}
+ .sidehead{padding:0}
+ .logo{width:40px;height:40px;border-radius:10px}
+ .menu{display:inline-block}
+ .side nav{display:none;padding:6px 0 10px}
+ .side.open nav{display:block}
+ .sidefoot{display:none}
+ .topbar{display:none}
+ .content{padding-top:30px}
+}
 </style>
-<main><div class="wrap" id="view"></div></main>
-<footer><div class="wrap">Vladimíra Jurasová · AI koordinátorka, Fakulta životního prostředí ČZU</div></footer>
+</head>
+<body>
+<a class="skip" href="#obsah">Přeskočit na obsah</a>
+<div class="app">
+ <aside class="side" id="side">
+  <div class="sidehead">
+   <a class="brand" href="#"><span class="logo">FŽP</span><span><b>AI v akademické práci</b><small>Pilot pro akademiky</small></span></a>
+   <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+  <nav id="nav" aria-label="Obsah"></nav>
+  <p class="sidefoot">Vladimíra Jurasová<br>AI koordinátorka FŽP ČZU</p>
+ </aside>
+ <div>
+  <div class="topbar"><span>Pilot AI pro akademiky · FŽP ČZU</span><span class="pv">Pilotní verze</span></div>
+  <main class="content" id="obsah" tabindex="-1"></main>
+ </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <textarea id="fallback" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;top:0;width:1px;height:1px"></textarea>
 
@@ -281,6 +326,10 @@ const PR=[
 {t:"Když nevíte, zeptejte se AI",d:"Jak co nastavit, kde co najít, co znamená výstup. Teprve pak se ptejte lidí.",l:["nastav"]}
 ]}];
 const ALL=[...P1,...P2];
+const G=[
+ {id:"prompty-kontext",t:"Kontext, podklady a kontrola",d:"Delší prompty, které vás provedou celým postupem.",items:P1,ic:"layers"},
+ {id:"prompty-setkani-1",t:"Z 1. setkání",d:"Krátké prompty ze slidů. Na slidech je najdete pod stejným označením.",items:P2,ic:"cal"}];
+const PRID=["principy-uvod","principy-1"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const toastEl=document.getElementById("toast");let tt;
@@ -292,6 +341,7 @@ async function copy(text,label){
   toast(ok?(label||"Zkopírováno"):"Kopírování se nepovedlo. Označte text promptu ručně.");
 }
 const lab=x=>x.tag.length<=2?"Prompt "+x.tag:x.tag;
+const grpOf=x=>G.find(g=>g.items.includes(x));
 function md(x){
   const S=x.s||[];
   let o="# "+(x.tag.length<=2?x.tag+" · ":"")+x.t+"\n\n"+x.d+"\n";
@@ -307,44 +357,104 @@ function save(name,text){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/markdown;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("Stahuji "+name);
 }
 const allMd=()=>"# AI v akademické práci · prompty na vyzkoušení\n\nVladimíra Jurasová, FŽP ČZU\n\nVkládejte jen podklady, které v daném nástroji smíte zpracovat.\n\n## Principy\n\n"+PR.map(g=>"### "+g.g+"\n\n"+g.items.map(p=>"- **"+p.t+".** "+p.d).join("\n")).join("\n\n")+"\n\n---\n\n"+ALL.map(md).join("\n---\n\n");
-const head=document.getElementById("head"), view=document.getElementById("view");
+
+const IC={
+ home:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+ layers:'<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+ cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const cur=on=>on?' aria-current="page"':"";
+
+const nav=document.getElementById("nav"), view=document.getElementById("obsah"), side=document.getElementById("side"), menuBtn=side.querySelector(".menu");
+function renderNav(st){
+  const pOn=st.page==="principy";
+  let h=`<p class="nlab">Začněte zde</p>
+  <a class="ni" href="#"${cur(st.page==="home")}>${icon("home")}Úvod</a>
+  <a class="ni" href="#principy"${cur(pOn)}>${icon("bulb")}Principy</a>`;
+  if(pOn)h+=`<div class="subs">${PR.map((g,i)=>`<a href="#${PRID[i]}"${cur(st.sub===PRID[i])}><b>${esc(g.g)}</b>${g.items.length} principů</a>`).join("")}</div>`;
+  h+=`<p class="nlab">Prompty</p>`;
+  for(const g of G){
+    const on=st.g===g;
+    h+=`<a class="ni" href="#${g.id}"${cur(on)}>${icon(g.ic)}${esc(g.t)}</a>`;
+    if(on)h+=`<div class="subs">${g.items.map(x=>`<a href="#${x.id}"${cur(st.x===x)}><b>${esc(x.tag)}</b>${esc(x.t)}</a>`).join("")}</div>`;
+  }
+  nav.innerHTML=h;
+}
+const crumb=parts=>`<p class="crumb">${parts.map(p=>p[1]?`<a href="${p[1]}">${esc(p[0])}</a>`:esc(p[0])).join(" / ")}</p>`;
+const foot=`<p class="foot">Vladimíra Jurasová · AI koordinátorka, Fakulta životního prostředí ČZU</p>`;
 const tile=x=>`<a class="tile" href="#${x.id}"><p class="eyebrow">${esc(lab(x))}</p><h3>${esc(x.t)}</h3><p class="d">${esc(x.d)}</p><span class="go">Otevřít prompt →</span></a>`;
-function hub(){
+const pname=id=>{const x=ALL.find(y=>y.id===id);return x?(x.tag.length<=2?x.tag+" · ":"")+x.t:id};
+const prCard=p=>`<div class="pr"><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>${p.l.length?`<p class="try">Vyzkoušejte: ${p.l.map(id=>`<a href="#${id}">${esc(pname(id))}</a>`).join(", ")}</p>`:""}</div>`;
+const nPr=PR.reduce((n,g)=>n+g.items.length,0);
+
+function home(){
   document.title="AI v akademické práci";
-  head.innerHTML=`<p class="byline">Vladimíra Jurasová · Praktická sada</p>
+  renderNav({page:"home"});
+  view.innerHTML=`<p class="eyebrow">Pilot AI pro akademiky · FŽP ČZU</p>
   <h1>AI v akademické práci</h1>
-  <p class="lead">Prompty na vyzkoušení na vaší vlastní práci. Vyberte situaci, otevřete prompt a vložte ho do AI nástroje: AI se doptá na to, co potřebuje, a provede vás krok za krokem. Výsledek vždy zkontrolujte, než budete pokračovat.</p>
-  <div class="actions"><button type="button" class="btn primary" data-act="mdall">${inFrame?"Kopírovat všechny prompty .md":"Stáhnout všechny prompty"}</button><button type="button" class="btn" data-act="copyall">Kopírovat vše pro AI</button></div>
-  <div class="notice"><p><b>Před vložením podkladů</b> ověřte, že je v daném nástroji smíte zpracovat. Neveřejná data a osobní údaje patří jen do schváleného prostředí. AI může přesvědčivě chybovat; konečný výsledek přijímáte podle vlastní odborné kontroly.</p></div>`;
-  const pname=id=>{const x=ALL.find(y=>y.id===id);return x?(x.tag.length<=2?x.tag+" · ":"")+x.t:id};
-  const prCard=p=>`<div class="pr"><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>${p.l.length?`<p class="try">Vyzkoušejte: ${p.l.map(id=>`<a href="#${id}">${esc(pname(id))}</a>`).join(", ")}</p>`:""}</div>`;
-  view.innerHTML=`<section class="grp"><h2>Principy</h2><p>Na čem prompty stojí. Principy přibývají s každým setkáním.</p>${PR.map(g=>`<p class="sub">${esc(g.g)}</p><div class="pgrid">${g.items.map(prCard).join("")}</div>`).join("")}</section>
-  <section class="grp"><h2>Kontext, podklady a kontrola</h2><p>Delší prompty, které vás provedou celým postupem.</p><div class="tiles">${P1.map(tile).join("")}</div></section>
-  <section class="grp"><h2>Z 1. setkání</h2><p>Krátké prompty ze slidů. Na slidech je najdete pod stejným označením.</p><div class="tiles">${P2.map(tile).join("")}</div></section>`;
+  <p class="lead">Prompty na vyzkoušení na vaší vlastní práci a principy, na kterých stojí.</p>
+  <div class="dark"><p class="eyebrow">Jak s tím pracovat</p><ul>
+   <li>Vyberte situaci a otevřete prompt.</li>
+   <li>Vložte ho do AI nástroje. AI se doptá na to, co potřebuje, a provede vás krok za krokem.</li>
+   <li>Výsledek vždy zkontrolujte, než budete pokračovat.</li></ul></div>
+  <div class="notice"><p><b>Před vložením podkladů</b> ověřte, že je v daném nástroji smíte zpracovat. Neveřejná data a osobní údaje patří jen do schváleného prostředí. AI může přesvědčivě chybovat; konečný výsledek přijímáte podle vlastní odborné kontroly.</p></div>
+  <h2 class="sec">Co tu najdete</h2>
+  <div class="tiles" style="margin-top:16px">
+   <a class="tile" href="#principy"><p class="eyebrow">${nPr} principů</p><h3>Principy</h3><p class="d">Na čem prompty stojí. Principy přibývají s každým setkáním.</p><span class="go">Otevřít →</span></a>
+   ${G.map(g=>`<a class="tile" href="#${g.id}"><p class="eyebrow">${g.items.length} promptů</p><h3>${esc(g.t)}</h3><p class="d">${esc(g.d)}</p><span class="go">Otevřít →</span></a>`).join("")}
+  </div>
+  <section class="box"><h2>Všechny prompty najednou</h2><p>Zkopírujte celou sadu do své AI a nechte si poradit, se kterým promptem začít. Nebo si ji uložte jako soubor .md i s principy.</p>
+   <div class="actions"><button type="button" class="btn" data-act="copyall">Kopírovat vše pro AI</button><button type="button" class="lnk" data-act="mdall">${inFrame?"Kopírovat .md":"Stáhnout .md"}</button></div></section>
+  ${foot}`;
+}
+function principy(sub){
+  document.title="Principy · AI v akademické práci";
+  renderNav({page:"principy",sub});
+  view.innerHTML=`${crumb([["Úvod","#"],["Principy"]])}
+  <p class="eyebrow">Principy</p><h1>Principy</h1>
+  <p class="lead">Na čem prompty stojí. Principy přibývají s každým setkáním.</p>
+  ${PR.map((g,i)=>`<h2 class="sec" id="${PRID[i]}">${esc(g.g)}</h2><p class="secp">${g.items.length} principů</p><div class="pgrid">${g.items.map(prCard).join("")}</div>`).join("")}
+  ${foot}`;
+}
+function group(g){
+  document.title=g.t+" · AI v akademické práci";
+  renderNav({page:"group",g});
+  view.innerHTML=`${crumb([["Úvod","#"],["Prompty"],[g.t]])}
+  <p class="eyebrow">Prompty</p><h1>${esc(g.t)}</h1>
+  <p class="lead">${esc(g.d)}</p>
+  <div class="tiles">${g.items.map(tile).join("")}</div>
+  ${foot}`;
 }
 function detail(x){
   document.title=x.t+" · AI v akademické práci";
-  const i=ALL.indexOf(x), prev=ALL[i-1], next=ALL[i+1];
-  head.innerHTML=`<p class="byline"><a href="#">Vladimíra Jurasová · AI v akademické práci</a></p>`;
-  const S=x.s||[];
+  const g=grpOf(x), i=ALL.indexOf(x), prev=ALL[i-1], next=ALL[i+1], S=x.s||[];
+  renderNav({page:"detail",g,x});
   view.innerHTML=`<article class="detail">
-   <a class="back" href="#">← Všechny prompty</a>
-   <p class="eyebrow">${esc(lab(x))}</p><h2>${esc(x.t)}</h2><p class="d">${esc(x.d)}</p>
-   <div class="actions"><button type="button" class="btn primary" data-act="copy" data-id="${x.id}">Kopírovat prompt</button><button type="button" class="btn" data-act="md" data-id="${x.id}">${inFrame?"Kopírovat .md":"Stáhnout .md"}</button></div>
+   ${crumb([["Úvod","#"],[g.t,"#"+g.id],[x.tag]])}
+   <p class="eyebrow">${esc(lab(x))}</p><h1>${esc(x.t)}</h1><p class="d">${esc(x.d)}</p>
+   <div class="actions"><button type="button" class="btn" data-act="copy" data-id="${x.id}">Kopírovat prompt</button><button type="button" class="lnk" data-act="md" data-id="${x.id}">${inFrame?"Kopírovat .md":"Stáhnout .md"}</button></div>
    ${x.w?`<h3>Kam prompt vložit</h3><p>${esc(x.w)}</p>`:""}
    <h3>Prompt</h3><div class="ptxt">${esc(x.p)}</div>
    ${x.o?`<h3>Co vám vznikne</h3><p>${esc(x.o)}</p>`:""}
    ${S.length?`<h3>Postup</h3><ol>${S.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:""}
    ${x.tip?`<p class="tip">${esc(x.tip)}</p>`:""}
-   <nav class="pager" aria-label="Další prompty">${prev?`<a href="#${prev.id}">← ${esc(prev.t)}</a>`:"<span></span>"}${next?`<a href="#${next.id}">${esc(next.t)} →</a>`:`<a href="#">Všechny prompty</a>`}</nav>
-  </article>`;
+   <nav class="pager" aria-label="Další prompty">${prev?`<a href="#${prev.id}">← ${esc(prev.t)}</a>`:"<span></span>"}${next?`<a href="#${next.id}">${esc(next.t)} →</a>`:`<a href="#">Úvod</a>`}</nav>
+  </article>${foot}`;
 }
 function route(){
-  const id=location.hash.slice(1);
-  const x=ALL.find(y=>y.id===id);
-  if(x)detail(x);else hub();
-  window.scrollTo(0,0);
+  const h=decodeURIComponent(location.hash.slice(1));
+  const x=ALL.find(y=>y.id===h), g=G.find(y=>y.id===h);
+  let target=null;
+  if(x)detail(x);
+  else if(g)group(g);
+  else if(h==="principy"||PRID.includes(h)){principy(h);if(h!=="principy")target=document.getElementById(h)}
+  else home();
+  side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");
+  if(target)target.scrollIntoView();else window.scrollTo(0,0);
 }
+document.querySelector(".skip").addEventListener("click",e=>{e.preventDefault();view.focus()});
+menuBtn.addEventListener("click",()=>{const o=side.classList.toggle("open");menuBtn.setAttribute("aria-expanded",o?"true":"false")});
 document.body.addEventListener("click",e=>{
   const b=e.target.closest("button[data-act]");if(!b)return;
   const a=b.dataset.act, x=ALL.find(y=>y.id===b.dataset.id);
