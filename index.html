@@ -34,6 +34,9 @@ button{font:inherit;cursor:pointer}
 .ni svg{width:18px;height:18px;flex:none}
 .ni:hover{background:rgba(255,255,255,.08)}
 .ni[aria-current]{background:#fff;color:var(--navy);font-weight:600}
+.ni .t2 b{display:block;font-weight:600}
+.ni .t2 small{display:block;font-size:.8rem;line-height:1.35;color:rgba(255,255,255,.72);margin-top:2px;font-weight:400}
+.ni[aria-current] .t2 small{color:var(--muted)}
 .subs{margin:8px 0 12px 26px;border-left:1px solid rgba(255,255,255,.22)}
 .subs a{display:block;color:rgba(255,255,255,.78);text-decoration:none;padding:7px 10px 7px 14px;font-size:.8rem;line-height:1.35;border-left:2px solid transparent;margin-left:-1.5px}
 .subs a b{display:block;color:#fff;font-size:.83rem;font-weight:600}
@@ -309,7 +312,7 @@ p:"Tady je výstup k [úkolu]: [text, analýza, skript nebo schéma]. Nic neupra
 p:"Pomoz mi z úkolu [popis] udělat malý pokus. Navrhni, co přesně vyzkouším, na jakém skutečném vstupu, jak poznám, že to funguje, a co si zapíšu. Ptej se po jedné. Navrhni nejmenší rozumný pokus, ne celý systém.",s:[],n:[]}
 ];
 const PR=[
-{g:"Z 1. setkání",items:[
+{g:"Setkání 1 · Jak zapojit AI do vlastní práce",items:[
 {t:"AI přidejte k tomu, co už děláte",d:"Nejde o novou práci navíc, ale o lepší cestu k té, kterou děláte teď.",l:["nastav"]},
 {t:"Sval i mozek",d:"Nechte AI nejen dělat úkoly, ale i navrhnout, jak se k cíli dostat.",l:["B1"]},
 {t:"Bez kontextu odpovídá AI obecně",d:"Řekněte jí, pro koho a k čemu výstup je a z jakých zdrojů má vycházet.",l:["kontext"]},
@@ -317,7 +320,7 @@ const PR=[
 {t:"AI jako oponent, kritik nebo tutor",d:"Pro vás i pro studenty. Nechte ji hledat slabá místa, ne jen psát.",l:["zpetna"]},
 {t:"Nejdřív malý vzorek",d:"Postup vylaďte na pár řádcích dat, pak teprve na celém souboru. Nepublikovaná data jen ve schváleném prostředí.",l:[]}
 ]},
-{g:"Z 2. setkání",items:[
+{g:"Setkání 2 · Jak pracovat s podklady a ověřovat výsledky",items:[
 {t:"AI vidí jen to, co dostane",d:"Dejte jí celý skutečný podklad. Co chybí, AI neví, a neřekne vám to.",l:["A1","podklad"]},
 {t:"Jeden vstup, mnoho výstupů",d:"Z jednoho přepisu může vzniknout zápis, tabulka, prezentace i otázky.",l:["schuzka"]},
 {t:"Co děláte víckrát, uložte jako postup nebo skill",d:"Prompt, ověřený postup, skill: příště nezačínáte od nuly a můžete ho předat dál.",l:["styl","B1"]},
@@ -326,10 +329,12 @@ const PR=[
 {t:"Když nevíte, zeptejte se AI",d:"Jak co nastavit, kde co najít, co znamená výstup. Teprve pak se ptejte lidí.",l:["nastav"]}
 ]}];
 const ALL=[...P1,...P2];
+const SET=[
+ {id:"setkani-1",n:"Setkání 1",t:"Jak zapojit AI do vlastní práce",pr:PR[0].items,items:[]},
+ {id:"setkani-2",n:"Setkání 2",t:"Jak pracovat s podklady a ověřovat výsledky",pr:PR[1].items,items:P2,pd:"Krátké prompty ze slidů. Na slidech je najdete pod stejným označením."}];
 const G=[
- {id:"prompty-kontext",t:"Kontext, podklady a kontrola",d:"Delší prompty, které vás provedou celým postupem.",items:P1,ic:"layers"},
- {id:"prompty-setkani-2",t:"Z 2. setkání",d:"Krátké prompty ze slidů. Na slidech je najdete pod stejným označením.",items:P2,ic:"cal"}];
-const PRID=["principy-1","principy-2"];
+ {id:"prompty-kontext",t:"Kontext, podklady a kontrola",d:"Delší prompty, které vás provedou celým postupem. Hodí se ke všem setkáním.",items:P1,ic:"layers"}];
+const ALIAS={"principy":"setkani-1","principy-1":"setkani-1","principy-uvod":"setkani-1","principy-2":"setkani-2","prompty-setkani-1":"setkani-2","prompty-setkani-2":"setkani-2"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const toastEl=document.getElementById("toast");let tt;
@@ -341,7 +346,7 @@ async function copy(text,label){
   toast(ok?(label||"Zkopírováno"):"Kopírování se nepovedlo. Označte text promptu ručně.");
 }
 const lab=x=>x.tag.length<=2?"Prompt "+x.tag:x.tag;
-const grpOf=x=>G.find(g=>g.items.includes(x));
+const grpOf=x=>[...SET,...G].find(g=>g.items.includes(x));
 function md(x){
   const S=x.s||[];
   let o="# "+(x.tag.length<=2?x.tag+" · ":"")+x.t+"\n\n"+x.d+"\n";
@@ -360,24 +365,22 @@ const allMd=()=>"# AI v akademické práci · prompty na vyzkoušení\n\nVladim�
 
 const IC={
  home:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
- bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
  layers:'<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/>',
  cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const cur=on=>on?' aria-current="page"':"";
 
 const nav=document.getElementById("nav"), view=document.getElementById("obsah"), side=document.getElementById("side"), menuBtn=side.querySelector(".menu");
+const subs=(g,st)=>g.items.length&&st.g===g?`<div class="subs">${g.items.map(x=>`<a href="#${x.id}"${cur(st.x===x)}><b>${esc(x.tag)}</b>${esc(x.t)}</a>`).join("")}</div>`:"";
 function renderNav(st){
-  const pOn=st.page==="principy";
   let h=`<p class="nlab">Začněte zde</p>
   <a class="ni" href="#"${cur(st.page==="home")}>${icon("home")}Úvod</a>
-  <a class="ni" href="#principy"${cur(pOn)}>${icon("bulb")}Principy</a>`;
-  if(pOn)h+=`<div class="subs">${PR.map((g,i)=>`<a href="#${PRID[i]}"${cur(st.sub===PRID[i])}><b>${esc(g.g)}</b>${g.items.length} principů</a>`).join("")}</div>`;
+  <p class="nlab">Naše setkání</p>`;
+  for(const s of SET)h+=`<a class="ni" href="#${s.id}"${cur(st.g===s)}>${icon("cal")}<span class="t2"><b>${esc(s.n)}</b><small>${esc(s.t)}</small></span></a>`+subs(s,st);
   h+=`<p class="nlab">Prompty</p>`;
   for(const g of G){
     const on=st.g===g;
-    h+=`<a class="ni" href="#${g.id}"${cur(on)}>${icon(g.ic)}${esc(g.t)}</a>`;
-    if(on)h+=`<div class="subs">${g.items.map(x=>`<a href="#${x.id}"${cur(st.x===x)}><b>${esc(x.tag)}</b>${esc(x.t)}</a>`).join("")}</div>`;
+    h+=`<a class="ni" href="#${g.id}"${cur(on)}>${icon(g.ic)}${esc(g.t)}</a>`+subs(g,st);
   }
   nav.innerHTML=h;
 }
@@ -386,7 +389,6 @@ const foot=`<p class="foot">Vladimíra Jurasová · AI koordinátorka, Fakulta �
 const tile=x=>`<a class="tile" href="#${x.id}"><p class="eyebrow">${esc(lab(x))}</p><h3>${esc(x.t)}</h3><p class="d">${esc(x.d)}</p><span class="go">Otevřít prompt →</span></a>`;
 const pname=id=>{const x=ALL.find(y=>y.id===id);return x?(x.tag.length<=2?x.tag+" · ":"")+x.t:id};
 const prCard=p=>`<div class="pr"><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>${p.l.length?`<p class="try">Vyzkoušejte: ${p.l.map(id=>`<a href="#${id}">${esc(pname(id))}</a>`).join(", ")}</p>`:""}</div>`;
-const nPr=PR.reduce((n,g)=>n+g.items.length,0);
 
 function home(){
   document.title="AI v akademické práci";
@@ -401,20 +403,20 @@ function home(){
   <div class="notice"><p><b>Před vložením podkladů</b> ověřte, že je v daném nástroji smíte zpracovat. Neveřejná data a osobní údaje patří jen do schváleného prostředí. AI může přesvědčivě chybovat; konečný výsledek přijímáte podle vlastní odborné kontroly.</p></div>
   <h2 class="sec">Co tu najdete</h2>
   <div class="tiles" style="margin-top:16px">
-   <a class="tile" href="#principy"><p class="eyebrow">${nPr} principů</p><h3>Principy</h3><p class="d">Na čem prompty stojí. Principy přibývají s každým setkáním.</p><span class="go">Otevřít →</span></a>
+   ${SET.map(s=>`<a class="tile" href="#${s.id}"><p class="eyebrow">${esc(s.n)}</p><h3>${esc(s.t)}</h3><p class="d">${s.pr.length} principů${s.items.length?` · ${s.items.length} promptů`:""}</p><span class="go">Otevřít →</span></a>`).join("")}
    ${G.map(g=>`<a class="tile" href="#${g.id}"><p class="eyebrow">${g.items.length} promptů</p><h3>${esc(g.t)}</h3><p class="d">${esc(g.d)}</p><span class="go">Otevřít →</span></a>`).join("")}
   </div>
   <section class="box"><h2>Všechny prompty najednou</h2><p>Zkopírujte celou sadu do své AI a nechte si poradit, se kterým promptem začít. Nebo si ji uložte jako soubor .md i s principy.</p>
    <div class="actions"><button type="button" class="btn" data-act="copyall">Kopírovat vše pro AI</button><button type="button" class="lnk" data-act="mdall">${inFrame?"Kopírovat .md":"Stáhnout .md"}</button></div></section>
   ${foot}`;
 }
-function principy(sub){
-  document.title="Principy · AI v akademické práci";
-  renderNav({page:"principy",sub});
-  view.innerHTML=`${crumb([["Úvod","#"],["Principy"]])}
-  <p class="eyebrow">Principy</p><h1>Principy</h1>
-  <p class="lead">Na čem prompty stojí. Principy přibývají s každým setkáním.</p>
-  ${PR.map((g,i)=>`<h2 class="sec" id="${PRID[i]}">${esc(g.g)}</h2><p class="secp">${g.items.length} principů</p><div class="pgrid">${g.items.map(prCard).join("")}</div>`).join("")}
+function setkani(s){
+  document.title=s.n+" · AI v akademické práci";
+  renderNav({page:"setkani",g:s});
+  view.innerHTML=`${crumb([["Úvod","#"],[s.n]])}
+  <p class="eyebrow">${esc(s.n)}</p><h1>${esc(s.t)}</h1>
+  <h2 class="sec">Principy</h2><p class="secp">${s.pr.length} principů</p><div class="pgrid">${s.pr.map(prCard).join("")}</div>
+  ${s.items.length?`<h2 class="sec">Prompty</h2><p class="secp">${esc(s.pd||"")}</p><div class="tiles">${s.items.map(tile).join("")}</div>`:""}
   ${foot}`;
 }
 function group(g){
@@ -431,7 +433,7 @@ function detail(x){
   const g=grpOf(x), i=ALL.indexOf(x), prev=ALL[i-1], next=ALL[i+1], S=x.s||[];
   renderNav({page:"detail",g,x});
   view.innerHTML=`<article class="detail">
-   ${crumb([["Úvod","#"],[g.t,"#"+g.id],[x.tag]])}
+   ${crumb([["Úvod","#"],[g.n||g.t,"#"+g.id],[x.tag]])}
    <p class="eyebrow">${esc(lab(x))}</p><h1>${esc(x.t)}</h1><p class="d">${esc(x.d)}</p>
    <div class="actions"><button type="button" class="btn" data-act="copy" data-id="${x.id}">Kopírovat prompt</button><button type="button" class="lnk" data-act="md" data-id="${x.id}">${inFrame?"Kopírovat .md":"Stáhnout .md"}</button></div>
    ${x.w?`<h3>Kam prompt vložit</h3><p>${esc(x.w)}</p>`:""}
@@ -443,15 +445,15 @@ function detail(x){
   </article>${foot}`;
 }
 function route(){
-  const h=decodeURIComponent(location.hash.slice(1));
-  const x=ALL.find(y=>y.id===h), g=G.find(y=>y.id===h);
-  let target=null;
+  let h=decodeURIComponent(location.hash.slice(1));
+  if(ALIAS[h])h=ALIAS[h];
+  const x=ALL.find(y=>y.id===h), g=G.find(y=>y.id===h), s=SET.find(y=>y.id===h);
   if(x)detail(x);
+  else if(s)setkani(s);
   else if(g)group(g);
-  else if(h==="principy"||PRID.includes(h)){principy(h);if(h!=="principy")target=document.getElementById(h)}
   else home();
   side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");
-  if(target)target.scrollIntoView();else window.scrollTo(0,0);
+  window.scrollTo(0,0);
 }
 document.querySelector(".skip").addEventListener("click",e=>{e.preventDefault();view.focus()});
 menuBtn.addEventListener("click",()=>{const o=side.classList.toggle("open");menuBtn.setAttribute("aria-expanded",o?"true":"false")});
