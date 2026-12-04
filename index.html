@@ -295,20 +295,20 @@ Připrav a ulož, co v tomto prostředí skutečně umíš. Když musím krok ud
 Na konci shrň, co je opravdu nastavené a co zbývá.`}
 ];
 const P2=[
-{id:"A1",tag:"A1",t:"Rozbor vlastního podkladu",d:"Ze skutečného podkladu vytáhne problémy, rozhodnutí, otevřené otázky a další kroky.",
+{id:"A1",tag:"Rozbor",t:"Rozbor vlastního podkladu",d:"Ze skutečného podkladu vytáhne problémy, rozhodnutí, otevřené otázky a další kroky.",
 p:"Přikládám [přepis / zápis / e-maily / poznámky] k [projektu nebo úkolu]. Vypiš opakující se problémy, přijatá rozhodnutí, otevřené otázky a další kroky. U každé položky uveď, kde v podkladu je. Nic nedomýšlej. Co v podkladu chybí, označ „neuvedeno“.",
 s:["Přiložte celý podklad. AI vidí jen to, co dostane.","Ověřte místa, na která AI odkazuje."],n:[]},
-{id:"B1",tag:"B1",t:"Na jaké rovině řešit úkol",d:"Spolupráce v chatu, opakovatelný postup, nebo vlastní nástroj? AI se vyptá a doporučí nejmenší první krok.",
+{id:"B1",tag:"Rovina",t:"Na jaké rovině řešit úkol",d:"Spolupráce v chatu, opakovatelný postup, nebo vlastní nástroj? AI se vyptá a doporučí nejmenší první krok.",
 p:"Pomoz mi rozhodnout, na jaké rovině mám řešit tento úkol: [popis úkolu, jak často ho dělám, kdo se na něm podílí]. Rovina 1 je spolupráce v chatu, rovina 2 opakovatelný postup, rovina 3 vlastní nástroj. Ptej se mě po jedné otázce. Pak doporuč rovinu, zdůvodni ji a navrhni nejmenší první krok. Nedoporučuj vyšší rovinu, než úkol potřebuje.",s:[],n:[]},
-{id:"C1",tag:"C1",t:"Porovnat dvě odpovědi",d:"Stejné zadání ve dvou modelech nebo režimech. AI ukáže, kde se odpovědi liší a co ověřit.",
+{id:"C1",tag:"Porovnání",t:"Porovnat dvě odpovědi",d:"Stejné zadání ve dvou modelech nebo režimech. AI ukáže, kde se odpovědi liší a co ověřit.",
 p:"Porovnej tyto dvě odpovědi na zadání [vaše zadání]. Kde se liší ve faktech, v postupu a v míře jistoty? Která tvrzení musím ověřit ve zdroji? Nevybírej lepší odpověď, dokud neukážeš rozdíly.",
 s:["Stejné zadání pošlete do dvou modelů nebo režimů.","Obě odpovědi vložte do jednoho chatu s tímto promptem."],n:[]},
-{id:"C2",tag:"C2",t:"Porovnat metody ve studiích",d:"Přehled výzkumných otázek, designu, vzorku a omezení napříč články, které znáte.",
+{id:"C2",tag:"Literatura",t:"Porovnat metody ve studiích",d:"Přehled výzkumných otázek, designu, vzorku a omezení napříč články, které znáte.",
 p:"Porovnej metody v přiložených studiích: výzkumná otázka, design, vzorek a hlavní omezení. U každého údaje uveď, ze kterého článku a místa je. Co v článku není, označ „neuvedeno“. Nic nedopočítávej.",
 s:["Přiložte články, které dobře znáte.","Aspoň dva údaje ověřte v originále."],n:[]},
-{id:"D1",tag:"D1",t:"Kritická kontrola výstupu",d:"AI projde text, analýzu, skript nebo schéma jako oponent a seřadí slabá místa podle závažnosti.",
+{id:"D1",tag:"Ověření",t:"Kritická kontrola výstupu",d:"AI projde text, analýzu, skript nebo schéma jako oponent a seřadí slabá místa podle závažnosti.",
 p:"Tady je výstup k [úkolu]: [text, analýza, skript nebo schéma]. Nic neupravuj. Vypiš tvrzení, která nejsou doložená, místa, kde může být chybná metoda nebo interpretace, a předpoklady, které mohou být mylné. Seřaď je podle závažnosti a u každého napiš, co mám ověřit v primárním zdroji.",s:[],n:[]},
-{id:"E1",tag:"E1",t:"Navrhnout pokus",d:"Z vašeho úkolu udělá malý, konkrétní pokus: co vyzkoušet, na čem a jak poznat, že to funguje.",
+{id:"E1",tag:"Pokus",t:"Navrhnout pokus",d:"Z vašeho úkolu udělá malý, konkrétní pokus: co vyzkoušet, na čem a jak poznat, že to funguje.",
 p:"Pomoz mi z úkolu [popis] udělat malý pokus. Navrhni, co přesně vyzkouším, na jakém skutečném vstupu, jak poznám, že to funguje, a co si zapíšu. Ptej se po jedné. Navrhni nejmenší rozumný pokus, ne celý systém.",s:[],n:[]}
 ];
 const PR=[
@@ -331,7 +331,7 @@ const PR=[
 const ALL=[...P1,...P2];
 const SET=[
  {id:"setkani-1",n:"Setkání 1",t:"Jak zapojit AI do vlastní práce",pr:PR[0].items,items:[]},
- {id:"setkani-2",n:"Setkání 2",t:"Jak pracovat s podklady a ověřovat výsledky",pr:PR[1].items,items:P2,pd:"Krátké prompty ze slidů. Na slidech je najdete pod stejným označením."}];
+ {id:"setkani-2",n:"Setkání 2",t:"Jak pracovat s podklady a ověřovat výsledky",pr:PR[1].items,items:P2,pd:"Krátké prompty ze slidů tohoto setkání."}];
 const G=[
  {id:"prompty-kontext",t:"Kontext, podklady a kontrola",d:"Delší prompty, které vás provedou celým postupem. Hodí se ke všem setkáním.",items:P1,ic:"layers"}];
 const ALIAS={"principy":"setkani-1","principy-1":"setkani-1","principy-uvod":"setkani-1","principy-2":"setkani-2","prompty-setkani-1":"setkani-2","prompty-setkani-2":"setkani-2"};
@@ -345,11 +345,11 @@ async function copy(text,label){
   let ok=false;try{ok=document.execCommand("copy")}catch(e){}
   toast(ok?(label||"Zkopírováno"):"Kopírování se nepovedlo. Označte text promptu ručně.");
 }
-const lab=x=>x.tag.length<=2?"Prompt "+x.tag:x.tag;
+const lab=x=>x.tag;
 const grpOf=x=>[...SET,...G].find(g=>g.items.includes(x));
 function md(x){
   const S=x.s||[];
-  let o="# "+(x.tag.length<=2?x.tag+" · ":"")+x.t+"\n\n"+x.d+"\n";
+  let o="# "+x.t+"\n\n"+x.d+"\n";
   if(x.w)o+="\n**Kam prompt vložit:** "+x.w+"\n";
   o+="\n## Prompt\n\n```text\n"+x.p+"\n```\n";
   if(x.o)o+="\n**Co vám vznikne:** "+x.o+"\n";
@@ -375,8 +375,8 @@ const subs=(g,st)=>g.items.length&&st.g===g?`<div class="subs">${g.items.map(x=>
 function renderNav(st){
   let h=`<p class="nlab">Začněte zde</p>
   <a class="ni" href="#"${cur(st.page==="home")}>${icon("home")}Úvod</a>
-  <p class="nlab">Naše setkání</p>`;
-  for(const s of SET)h+=`<a class="ni" href="#${s.id}"${cur(st.g===s)}>${icon("cal")}<span class="t2"><b>${esc(s.n)}</b><small>${esc(s.t)}</small></span></a>`+subs(s,st);
+  <p class="nlab">Principy ze setkání</p>`;
+  for(const s of SET)h+=`<a class="ni" href="#${s.id}"${cur(st.g===s)}>${icon("cal")}<span class="t2"><b>${esc(s.n)}</b><small>${esc(s.t)}</small></span></a>`;
   h+=`<p class="nlab">Prompty</p>`;
   for(const g of G){
     const on=st.g===g;
@@ -387,7 +387,7 @@ function renderNav(st){
 const crumb=parts=>`<p class="crumb">${parts.map(p=>p[1]?`<a href="${p[1]}">${esc(p[0])}</a>`:esc(p[0])).join(" / ")}</p>`;
 const foot=`<p class="foot">Vladimíra Jurasová · AI koordinátorka, Fakulta životního prostředí ČZU</p>`;
 const tile=x=>`<a class="tile" href="#${x.id}"><p class="eyebrow">${esc(lab(x))}</p><h3>${esc(x.t)}</h3><p class="d">${esc(x.d)}</p><span class="go">Otevřít prompt →</span></a>`;
-const pname=id=>{const x=ALL.find(y=>y.id===id);return x?(x.tag.length<=2?x.tag+" · ":"")+x.t:id};
+const pname=id=>{const x=ALL.find(y=>y.id===id);return x?x.t:id};
 const prCard=p=>`<div class="pr"><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>${p.l.length?`<p class="try">Vyzkoušejte: ${p.l.map(id=>`<a href="#${id}">${esc(pname(id))}</a>`).join(", ")}</p>`:""}</div>`;
 
 function home(){
@@ -433,7 +433,7 @@ function detail(x){
   const g=grpOf(x), i=ALL.indexOf(x), prev=ALL[i-1], next=ALL[i+1], S=x.s||[];
   renderNav({page:"detail",g,x});
   view.innerHTML=`<article class="detail">
-   ${crumb([["Úvod","#"],[g.n||g.t,"#"+g.id],[x.tag]])}
+   ${crumb([["Úvod","#"],[g.n||g.t,"#"+g.id],[x.t]])}
    <p class="eyebrow">${esc(lab(x))}</p><h1>${esc(x.t)}</h1><p class="d">${esc(x.d)}</p>
    <div class="actions"><button type="button" class="btn" data-act="copy" data-id="${x.id}">Kopírovat prompt</button><button type="button" class="lnk" data-act="md" data-id="${x.id}">${inFrame?"Kopírovat .md":"Stáhnout .md"}</button></div>
    ${x.w?`<h3>Kam prompt vložit</h3><p>${esc(x.w)}</p>`:""}
