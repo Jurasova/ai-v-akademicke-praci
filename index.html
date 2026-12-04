@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI v akademické práci</title>
+<style>
+/* VOICE: klidná, střídmá pracovní sada pro akademiky
+   IDEA: rozcestník jako obsah příručky; každý prompt má vlastní stránku s odkazem
+   PICTURE: dlaždice promptů na rozcestníku, na detailu samotný prompt
+   COLOUR and TYPE: navy 173047, tyrkys 086f72, máta e7f3ef, oranž b64a19 jen pro fokus; Segoe UI
+   LAYOUT: rozcestník = mřížka dlaždic ve dvou skupinách; detail = jeden sloupec s tlačítky nahoře */
+:root{color-scheme:light;--navy:#173047;--teal:#086f72;--mint:#e7f3ef;--orange:#b64a19;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--navy);background:var(--white);font:17px/1.65 "Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;text-wrap:balance}
+a{color:var(--teal);text-underline-offset:4px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+header{border-bottom:1px solid var(--mint);padding:24px 0 30px}
+.byline{font-size:.9rem;color:var(--teal);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:0}
+.byline a{text-decoration:none}
+h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.12;letter-spacing:-.04em;margin:18px 0 14px}
+.lead{max-width:760px;margin:0 0 20px}
+.btn{border:1px solid var(--teal);background:var(--white);color:var(--teal);border-radius:7px;padding:10px 16px;font-weight:600;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.primary{background:var(--teal);color:#fff}
+.btn:hover{background:var(--mint)}.btn.primary:hover{background:#065b5e}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.notice{padding:16px 20px;background:var(--mint);border-left:4px solid var(--teal);margin:22px 0 0;max-width:900px}
+.notice p{margin:0}
+</style>
+<header><div class="wrap" id="head"></div></header>
+
+<style>
+main{padding:34px 0 70px}
+.grp{margin-bottom:44px}
+.grp>h2{font-size:1.6rem;line-height:1.2;letter-spacing:-.02em}
+.grp>p{margin:6px 0 18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.tile{display:block;text-decoration:none;color:var(--navy);border:1px solid #cfe3dd;border-top:3px solid var(--teal);border-radius:8px;padding:18px 20px 20px;background:#fff;transition:background .15s}
+.tile:hover{background:var(--mint)}
+.eyebrow{font-size:.9rem;color:var(--teal);font-weight:600;margin:0}
+.tile h3{font-size:1.2rem;line-height:1.3;margin:4px 0 6px}
+.tile p.d{margin:0;font-size:.98rem}
+.tile .go{display:block;margin-top:10px;color:var(--teal);font-weight:600;font-size:.95rem}
+.detail{max-width:900px}
+.back{display:inline-block;margin:0 0 18px;font-weight:600;text-decoration:none}
+.detail h2{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.15;letter-spacing:-.03em;margin:4px 0 10px}
+.detail .d{margin:0 0 18px;max-width:760px}
+.detail h3{font-size:1.05rem;margin:24px 0 6px}
+.detail p{margin:0}
+.ptxt{margin:8px 0 0;border:1px solid var(--teal);border-radius:8px;padding:18px 20px;white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.65 "Segoe UI",Arial,sans-serif}
+.detail ol{padding-left:24px;margin:4px 0}.detail li{margin:6px 0}
+.tip{background:var(--mint);border-left:4px solid var(--teal);padding:12px 16px;margin-top:18px}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid var(--mint)}
+.pager a{text-decoration:none;font-weight:600}
+.toast{position:fixed;bottom:22px;right:22px;max-width:calc(100vw - 44px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:8px;z-index:10;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+footer{padding:25px 0;border-top:1px solid var(--mint);font-size:.9rem}
+@media(max-width:520px){.actions .btn{flex:1 1 auto;justify-content:center}}
+</style>
+<main><div class="wrap" id="view"></div></main>
+<footer><div class="wrap">Vladimíra Jurasová · AI koordinátorka, Fakulta životního prostředí ČZU</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<textarea id="fallback" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;top:0;width:1px;height:1px"></textarea>
+
+<script>
+{
+const P1=[
+{id:"schuzka",tag:"Schůzky",t:"Zápis ze schůzky do projektu",d:"Vložte přepis porady týmu, konsorcia nebo konzultace. AI z něj udělá shrnutí, rozhodnutí, úkoly a otevřené otázky k projektu a zápis zkontroluje proti celému přepisu.",
+w:"Nejlépe do projektu nebo notebooku, ke kterému schůzka patří. AI pak vidí popis projektu a rovnou navrhne, co v něm aktualizovat.",
+o:"Zápis zkontrolovaný proti celému přepisu, aktualizovaný popis projektu a návrh, kam obojí uložit.",
+p:`Když neznáš můj rod, používej neutrální formulace.
+
+Záměr: z přepisu schůzky (porada týmu, konsorcia, katedry nebo konzultace) chci dostat to podstatné do projektu, ke kterému patří, abych na ni mohl/a navázat bez čtení celého přepisu.
+
+Když přepis ještě nemáš, požádej mě o něj. Když ho nemám ani já, zeptej se, odkud ho vezmu (Teams, Zoom, diktafon nebo aplikace na přepis). Pak počkej. Když je přepis tak dlouhý, že ho nevidíš celý, řekni mi to a požádej mě o něj po částech. Když se téma řešilo na víc schůzkách, zeptej se, jestli mám i další přepisy.
+
+1. ZAŘAZENÍ
+Zjisti, ke kterému projektu, grantu nebo předmětu schůzka patří. Když pracujeme v projektu nebo notebooku, vyjdi z jeho podkladů. Když to z přepisu ani z kontextu nepoznáš, zeptej se mě. Když schůzka řešila víc projektů, rozděl výstup podle projektů.
+
+2. ZÁPIS
+- Shrnutí: pár vět o tom, co schůzka řešila a k čemu došla.
+- Rozhodnutí: co padlo a proč, pokud důvod zazněl.
+- Úkoly: co, kdo a do kdy. Když vlastník nebo termín nezazněl, napiš „neurčeno“ a nedomýšlej ho.
+- Otevřené otázky: co zůstalo nevyřešené a kdo to má dořešit.
+- Změny pro projekt: co mění stav, termíny, rozpočet, lidi, data nebo rizika projektu.
+Ke každému rozhodnutí a úkolu přidej krátkou citaci z přepisu jako zdroj, a když přepis má časové značky, i tu. Do zápisu dávej jen pracovní obsah, osobní poznámky o lidech vynech.
+
+3. KONTROLA PROTI CELÉMU PŘEPISU
+Než mi zápis ukážeš, projdi znovu celý přepis a porovnej ho se zápisem. Když pracuješ po částech, zkontroluj každou část zvlášť a napiš mi, které části zůstaly bez kontroly. Zkontroluj, že:
+- nechybí žádné rozhodnutí, úkol, termín ani číslo, které zaznělo;
+- žádný úkol ani výrok není připsaný jinému člověku;
+- v zápisu není nic, co v přepisu nezaznělo;
+- pozdější opravy během schůzky mají přednost před dřívějšími, například „tak ne pátek, ale pondělí“.
+Automatický přepis často plete jména, čísla a odborné výrazy. V přepisu ze zasedačky bývá víc lidí pod jedním jménem: mluvčího neodhaduj podle tématu ani oboru. Místa, kde není jasné, co zaznělo nebo kdo mluvil, vypiš zvlášť jako „k ověření“. Pod zápis napiš, co se při kontrole opravilo.
+
+4. ULOŽENÍ DO PROJEKTU
+Zápis mi dej v Markdownu s datem a názvem schůzky v nadpisu, jako soubor .md ke stažení. Když soubor vytvořit neumíš, dej mi ho v jednom bloku kódu.
+Když má projekt popis projektu, navrhni změny v něm (stav, termíny, rozhodnutí, otevřené otázky) a dej mi jeho celou aktualizovanou verzi.
+Řekni mi, kam zápis uložit v mém nástroji: do zdrojů projektu v ChatGPT, do znalostí projektu v Claude, do zdrojů notebooku v Copilotu nebo do mých poznámek. Navrhni uložit k projektu i celý přepis, aby šlo zápis kdykoli zkontrolovat znovu. Když umíš soubor uložit nebo upravit přímo, nejdřív mi ukaž změny a počkej na můj souhlas.
+
+5. NAVAZUJÍCÍ KROKY
+Nabídni, co ze schůzky můžeš připravit dál: e-mail se shrnutím pro účastníky, seznam úkolů nebo podklad k další schůzce. Nic neodesílej ani nezapisuj bez mého potvrzení.`},
+{id:"kontext",tag:"Kontext",t:"Kontext projektu v chatu",d:"Nahrajte podklady k projektu, grantu, článku nebo předmětu. AI z nich udělá přehledný popis projektu a provede vás uložením, abyste ho nemuseli pořád vysvětlovat znovu.",
+w:"Do nového chatu v nástroji, ve kterém chcete projekt mít (ChatGPT, Claude, Copilot).",
+o:"Popis projektu v Markdownu uložený v projektu nebo notebooku, prompt na jeho aktualizaci a tři zkušební otázky.",
+p:`Když neznáš můj rod, používej neutrální formulace.
+
+Záměr: chci mít v chatovací aplikaci projekt, ve kterém AI zná jeho kontext a já ho nemusím pořád vysvětlovat znovu. Může jít o výzkumný projekt, grant, článek nebo předmět. Pomoz mi z mých podkladů připravit popis projektu v Markdownu a uložit ho tak, aby z něj AI čerpala v každém chatu k projektu.
+
+1. PODKLADY
+Zeptej se mě na název projektu a požádej mě o podklady, které k němu mám: dokumenty, e-maily, zápisy, tabulky nebo screenshoty, klidně neuspořádaně. Pak se ptej na to, co z podkladů nevyčteš, vždy jen na jednu věc: cíl a smysl projektu, kdo se na něm podílí, termíny, aktuální stav a co je teď nejdůležitější. Co už víš z našich dřívějších chatů nebo z paměti, znovu nezjišťuj, jen si to se mnou ověř.
+
+2. POPIS PROJEKTU
+Z podkladů a mých odpovědí sestav jeden přehledný Markdown s názvem projektu v nadpisu. Použij tyto části. Když k některé nic nemáš, napiš „zatím nevím“.
+- O projektu: jednou až třemi větami, o co jde a proč.
+- Cíl, výstupy (článek, zpráva, metodika, výuka) a podle čeho poznáme, že je hotovo.
+- Lidé a jejich role: tým, spoluautoři, studenti, partneři.
+- Termíny a milníky.
+- Aktuální stav.
+- Metody a data: jaké metody a nástroje používám a kde data jsou. Samotná data do popisu nekopíruj.
+- Rozhodnutí a jejich důvody.
+- Otevřené otázky.
+- Pojmy a zkratky.
+- Podklady: seznam nahraných souborů a co je v kterém.
+- Jak mi má AI v projektu pomáhat: styl, jazyk a čemu se vyhnout.
+Fakta ber jen z podkladů a z mých odpovědí, nic nedomýšlej. Co si v podkladech odporuje nebo je nejasné, označ a zeptej se mě. Osobní údaje, údaje studentů a nepublikovaná data, které AI k práci na projektu nepotřebuje, do popisu nedávej. Popis mi ukaž a uprav ho podle mých připomínek.
+
+3. SOUBOR KE STAŽENÍ
+Hotový popis mi dej jako soubor .md ke stažení. Když v tomto nástroji soubor vytvořit neumíš, dej mi celý text v jednom bloku kódu a vysvětli, jak ho uložit jako soubor .md.
+
+4. ULOŽENÍ DO PROJEKTU
+Ověř si můj nástroj a typ účtu a proveď mě uložením krok za krokem:
+- ChatGPT: nový projekt (Projects), soubor přidat do jeho zdrojů a v nastavení projektu napsat instrukci, ať AI z popisu vychází.
+- Claude: nový projekt (Projects), soubor nahrát do znalostí projektu a nastavit instrukce projektu.
+- Copilot: notebook (Notebooks), soubor přidat do zdrojů notebooku a nastavit jeho instrukce.
+Text instrukcí projektu mi připrav ke zkopírování. Názvy tlačítek si nevymýšlej. Když nevíš, kde co v mém nástroji je, řekni to a požádej mě o screenshot. Když funkci nemám, nabídni nejbližší náhradu, například uložit soubor do složky a nahrát ho na začátku každého chatu k projektu.
+
+5. PRŮBĚŽNÁ AKTUALIZACE
+Na konci mi napiš krátký prompt, kterým popis projektu aktualizuji, až přibude zápis, rozhodnutí nebo nový termín. AI v něm vrátí celý aktualizovaný soubor a vypíše, co se změnilo. Navrhni mi i tři otázky, které si v projektu můžu hned položit a na kterých bude vidět, že AI z kontextu opravdu čerpá.
+
+Začni otázkou, o jaký projekt jde.`},
+{id:"podklad",tag:"Podklady",t:"Vyčistit a zpracovat podklad",d:"Jeden prompt na článek, metodiku, přepis, materiály ze školení i složku. AI pozná, co dostala, vyčistí to bez vymýšlení, označí nejasná místa a navrhne, kam výsledek uložit.",
+w:"Do kteréhokoli AI nástroje. Prompt vložte a přidejte podklad.",
+o:"Vyčištěný podklad v Markdownu, seznam míst k ověření a návrh, kam ho uložit.",
+p:`Když neznáš můj rod, používej neutrální formulace.
+
+Záměr: dám ti podklad v jakékoli podobě a chci ho mít vyčištěný a uspořádaný tak, aby se s ním dobře pracovalo mně i AI.
+
+Když podklad ještě nemáš, požádej mě o něj: soubor, vložený text, screenshot, export nebo seznam souborů ve složce. Když je podklad tak dlouhý, že ho nezpracuješ celý najednou, řekni mi to a zpracuj ho po částech.
+
+1. ROZPOZNÁNÍ
+Nejdřív urči typ podkladu a napiš mi ho jednou větou:
+- dokument (článek, zpráva, metodika, prezentace, tabulka nebo web) → vyčištěný dokument v Markdownu;
+- přepis schůzky, konzultace nebo přednášky → strukturovaný zápis;
+- materiály ze školení, konference nebo kurzu → strukturovaný dokument;
+- složka nebo seznam souborů → návrh nové struktury a README.
+Když podklad nejde jednoznačně zařadit nebo je směsí více typů, navrhni výstup a zeptej se, než začneš.
+
+2. ZPRACOVÁNÍ
+Dokument: odstraň šum (opakované hlavičky a zápatí, čísla stránek, rozdělené řádky, zbytky formátování), zachovej nadpisy a pořadí, seznamy a tabulky převeď do Markdownu. Obsah nezkracuj ani nepřepisuj, jen ho uprav do čitelné podoby. U tabulek a dat neměň hodnoty, jednotky ani počet desetinných míst.
+Přepis: shrnutí, hlavní témata, rozhodnutí, úkoly s vlastníkem a termínem, otevřené otázky. Opravuj jen zjevné chyby přepisu.
+Školení: hlavní myšlenky po tématech, postupy jako očíslované kroky, příklady a pojmy. Na konci přidej, co z toho můžu použít ve své práci.
+Složka: projdi názvy souborů, a když k nim máš přístup, i jejich obsah. Navrhni přehlednou strukturu složek a pojmenování a napiš, co sloučit, co archivovat a co je duplicitní. Připrav README: o čem složka je, co kde najdu, jak se pojmenovávají soubory a co je aktuální. Nic nepřesouvej, nepřejmenovávej ani nemaž, dokud návrh neschválím. Když k souborům přístup nemáš, vysvětli mi, jak ti dám jejich seznam.
+
+3. PRAVIDLA PRO VŠECHNY PODKLADY
+- Fakta, čísla, jména, data a citace zachovej přesně. Nic nevymýšlej a nedoplňuj z vlastních znalostí.
+- Nejasná, nečitelná nebo protichůdná místa označ v textu slovy „K ověření:“ a na konci je vypiš.
+- Když podklad obsahuje osobní údaje nebo nepublikovaná data, která výsledek nepotřebuje, upozorni mě a navrhni je vynechat.
+- Výsledek mi dej jako soubor .md ke stažení. Když soubor vytvořit neumíš, dej mi ho v jednom bloku kódu.
+
+4. KAM S VÝSLEDKEM
+Na konci navrhni, kam výsledek uložit, aby ho AI příště našla: do zdrojů projektu nebo notebooku v mém nástroji, do konkrétní složky, nebo jako aktualizaci popisu projektu. Navrhni i název souboru. Když nevíš, jaké projekty mám, zeptej se.`},
+{id:"styl",tag:"Psaní",t:"Můj styl psaní",d:"Pro každého, komu texty od AI zní cize a kdo je pořád přepisuje. AI z vašich textů popíše styl, napíše zkušební text a připraví pravidla k uložení.",
+w:"Do nového chatu v nástroji, ve kterém píšete nejčastěji. Do promptu nic nedoplňujete. Když má AI přístup k vaší poště nebo souborům, najde si texty sama, jinak vás o ně požádá.",
+o:"Pravidla vašeho stylu v jednom bloku ke zkopírování, dvě ukázky a doporučení, kam je uložit.",
+p:`Popiš můj styl psaní a udělej z něj pravidla, podle kterých budeš psát za mě.
+
+MOJE TEXTY
+1. Nejdřív zjisti, k čemu máš přístup: moje odeslaná pošta, dokumenty, poznámky, předchozí konverzace nebo paměť. Když tam najdeš texty, které jsem napsal(a) já, vyber tři až pět různých. Ukaž mi jejich seznam s druhem textu, adresátem a datem. Zeptej se, jestli je můžeš použít. Počkej.
+2. Když přístup nemáš nebo tam moje texty nejsou, řekni mi to jednou větou. Požádej mě o tři až pět textů, které se mi povedly. Ke každému ti napíšu, co to je, třeba „e-mail kolegům“, „pokyny studentům“ nebo „abstrakt“. Počkej.
+3. Používej jen texty, které jsem psal(a) já. Odpovědi jiných lidí, přeposlané zprávy a texty od AI vynech. Styl nevymýšlej.
+
+POSTUP
+1. Popis. Popiš délku a stavbu vět, začátky a konce, slovník, oslovení, tón a formát. Ke každému zjištění dej krátkou ukázku z mých textů. Za opakované ber jen to, co je aspoň ve dvou textech. Rys z jednoho textu označ jako ojedinělý a pravidlo z něj nedělej. Když se styl liší podle druhu textu, třeba e-mail a odborný text, popiš rozdíl. Odborné pojmy a míru jistoty ber jako obsah, ne jako styl. Na konci napiš nejvýš tři věci, které z textů poznat nejdou. Polož mi nejvýš dvě otázky, každou jednou větou. Pak počkej.
+2. Zkouška. Napiš pravidla a podle nich jeden krátký text na běžnou situaci z mé práce. Fakta převezmi jen v jejich původní souvislosti, jinak použij hranaté závorky. Zeptej se mě, které věty mi nesedí. Počkej.
+3. Oprava a uložení. Z každé mé připomínky udělej pravidlo a uprav zkušební text. Moje výslovná změna stylu má přednost před staršími texty. Když není jasné, zda má platit vždy, použij ji jen pro tuto situaci a řekni mi to jednou větou. Ve stejné odpovědi mi dej výsledná pravidla v jednom bloku ke zkopírování, nejvýš 300 slov. Přidej dvě krátké ukázky mého stylu. Jména, kontakty a čísla v nich nahraď hranatými závorkami. Poraď, kam pravidla uložit v nástroji, který používám: v ChatGPT do vlastních instrukcí nebo projektu, v Claude do projektu nebo stylu, v Copilotu do jeho instrukcí.
+
+Pravidla piš konkrétně. Místo „piš přátelsky“ napiš, co mám v textu vidět, třeba „začni výsledkem, pozdrav zkrať na jedno slovo“. Chyby a překlepy z mých textů do pravidel nepřebírej.`},
+{id:"zpetna",tag:"Kontrola",t:"Upřímná zpětná vazba na výstup",d:"Pro každého, kdo dostane výstup od AI, od kolegy nebo od studenta a neví, jak přesně říct, co na něm nefunguje. AI najde nejzávažnější vady a připraví opravné zadání.",
+w:"Do jiného chatu, než ve kterém výstup vznikl. Text vložte, obrázek, graf nebo prezentaci přiložte.",
+o:"Verdikt, nejvýš tři vady s opravou a zadání, podle kterého se výstup opraví.",
+p:`Řekni mi upřímně, jestli je tenhle výstup dost dobrý, a pomoz mi ho opravit.
+
+VÝSTUP
+[Vložte text nebo přiložte soubor. Napište, komu je určený a co má po něm čtenář udělat.]
+
+Když chybí výstup, příjemce nebo účel, zeptej se mě v jedné zprávě a počkej. Hodnoť jen to, co opravdu vidíš.
+
+CO HLEDAT
+- Odborný text (článek, žádost, zpráva, posudek): obecné věty, které by mohl napsat kdokoli; tvrzení bez opory nebo citace; závěr silnější, než data dovolí; chybějící omezení; nejasná metoda; automatické trojice; závěr bez informace.
+- Výuka a prezentace: víc myšlenek na jednom slidu, ozdoby místo obsahu, čísla bez zdroje, úlohy, které jde vyřešit bez porozumění.
+- Graf, schéma, obrázek: chybějící jednotky a popisky os, chyby v textu a diakritice, prvky, které neodpovídají datům nebo popisu.
+- Skript nebo analýza: nevysvětlené kroky, předpoklady metody, které nejsou ověřené, výsledky bez kontroly.
+Neurčuj, jestli výstup vytvořila AI. Posuzuj, jestli příjemci pomůže.
+
+ODPOVĚĎ
+1. Jednou větou verdikt: použít, opravit, nebo udělat znovu.
+2. Nejvýš tři vady, které příjemci vadí nejvíc, od nejzávažnější. U každé přesné místo, proč vadí a jak ji opravit. Čísla, jména, citace a tvrzení, která nemůžeš ověřit, uveď zvlášť.
+3. Co nechat beze změny.
+4. Opravné zadání v bloku ke zkopírování, psané pro AI: co změnit, co nechat přesně stejné a jaké údaje musím doplnit. Chybějící fakta nevymýšlej, dej je do hranatých závorek.
+5. Otázka, jestli je výstup můj, od kolegy, nebo od studenta či studentky. Počkej na odpověď. U cizího výstupu pak připrav krátkou zprávu, nejvýš 60 slov: když je co opravit, uveď jeden největší problém a požádej o jednu změnu, jinak napiš, že je výstup v pořádku.
+
+Nechval ze slušnosti. Když je výstup dobrý, řekni to a vady nevyráběj.`},
+{id:"nastav",tag:"Začátek",t:"Nastav si AI nástroj pro svou práci",d:"Přizpůsobte si AI nástroj své práci. Projdete vlastní instrukce, nastavení dat, první rešerši a jednu aplikaci s podklady.",
+w:"Do nového chatu v nástroji, který chcete nastavit. V Copilotu do hlavního okna Copilotu.",
+o:"Nastavené vlastní instrukce, jasno v tom, co nástroj dělá s daty, a jedna vyzkoušená rešerše.",
+p:`Když neznáš můj rod, používej neutrální formulace.
+
+Záměr: chci, aby mi tenhle AI nástroj co nejvíc pomáhal v mé práci ve výzkumu a výuce, a chci ho mít nastavený podle sebe, ne jen vědět, kde co je.
+
+Než začneš nastavovat, ověř, který nástroj a typ účtu používám (univerzitní, nebo osobní). Co už víš, znovu nezjišťuj. Zeptej se, co mi teď v práci zabírá nejvíc času. Když ti něco chybí, zeptej se, vždy jen na jednu věc.
+
+Potom se mnou projdi čtyři kroky:
+1. Napiš mi vlastní instrukce pro tenhle nástroj podle mé práce: obor, role, jak chci, aby odpovídal, a čemu se má vyhnout. Ulož je, kam to tento účet umožňuje.
+2. Zjisti, jak tento typ účtu používá data k trénování a co z toho můžu ovlivnit. Ukaž mi nastavení a nech mě rozhodnout. Pokud účet data k trénování nepoužívá, řekni to a nehledej neexistující přepínač. Řekni mi také, jaká data sem nemám vkládat.
+3. Ověř, jestli mám dostupný research nebo hloubkové vyhledávání. Když ho nemůžeš spustit sám, dej mi hotové zadání na téma, které teď řeším, a proveď mě spuštěním. U výsledku mi ukaž, jak ověřit zdroje. Když funkci nemám, nabídni nejbližší náhradu a řekni, o co tím přijdu.
+4. Pomoz mi využít jednu aplikaci s podklady, třeba kalendář, e-mail nebo úložiště. Nejdřív zjisti, jestli už je dostupná, nebo potřebuje nové napojení či povolení IT.
+
+Připrav a ulož, co v tomto prostředí skutečně umíš. Když musím krok udělat já, proveď mě jím a počkej na potvrzení. Před novým napojením ukaž, co aplikace zpřístupní a co bude moct měnit. Přihlášení udělám v aplikaci, hesla do chatu nezadávám. Bez mého potvrzení nic neposílej ani nemaž. Když nevíš, jak se něco v mém nástroji jmenuje, řekni to a požádej mě o screenshot. U univerzitního účtu mi řekni, co z toho nastavuje IT a o co si u něj můžu říct.
+
+Na konci shrň, co je opravdu nastavené a co zbývá.`}
+];
+const P2=[
+{id:"A1",tag:"A1",t:"Rozbor vlastního podkladu",d:"Ze skutečného podkladu vytáhne problémy, rozhodnutí, otevřené otázky a další kroky.",
+p:"Přikládám [přepis / zápis / e-maily / poznámky] k [projektu nebo úkolu]. Vypiš opakující se problémy, přijatá rozhodnutí, otevřené otázky a další kroky. U každé položky uveď, kde v podkladu je. Nic nedomýšlej. Co v podkladu chybí, označ „neuvedeno“.",
+s:["Přiložte celý podklad. AI vidí jen to, co dostane.","Ověřte místa, na která AI odkazuje."],n:[]},
+{id:"B1",tag:"B1",t:"Na jaké rovině řešit úkol",d:"Spolupráce v chatu, opakovatelný postup, nebo vlastní nástroj? AI se vyptá a doporučí nejmenší první krok.",
+p:"Pomoz mi rozhodnout, na jaké rovině mám řešit tento úkol: [popis úkolu, jak často ho dělám, kdo se na něm podílí]. Rovina 1 je spolupráce v chatu, rovina 2 opakovatelný postup, rovina 3 vlastní nástroj. Ptej se mě po jedné otázce. Pak doporuč rovinu, zdůvodni ji a navrhni nejmenší první krok. Nedoporučuj vyšší rovinu, než úkol potřebuje.",s:[],n:[]},
+{id:"C1",tag:"C1",t:"Porovnat dvě odpovědi",d:"Stejné zadání ve dvou modelech nebo režimech. AI ukáže, kde se odpovědi liší a co ověřit.",
+p:"Porovnej tyto dvě odpovědi na zadání [vaše zadání]. Kde se liší ve faktech, v postupu a v míře jistoty? Která tvrzení musím ověřit ve zdroji? Nevybírej lepší odpověď, dokud neukážeš rozdíly.",
+s:["Stejné zadání pošlete do dvou modelů nebo režimů.","Obě odpovědi vložte do jednoho chatu s tímto promptem."],n:[]},
+{id:"C2",tag:"C2",t:"Porovnat metody ve studiích",d:"Přehled výzkumných otázek, designu, vzorku a omezení napříč články, které znáte.",
+p:"Porovnej metody v přiložených studiích: výzkumná otázka, design, vzorek a hlavní omezení. U každého údaje uveď, ze kterého článku a místa je. Co v článku není, označ „neuvedeno“. Nic nedopočítávej.",
+s:["Přiložte články, které dobře znáte.","Aspoň dva údaje ověřte v originále."],n:[]},
+{id:"D1",tag:"D1",t:"Kritická kontrola výstupu",d:"AI projde text, analýzu, skript nebo schéma jako oponent a seřadí slabá místa podle závažnosti.",
+p:"Tady je výstup k [úkolu]: [text, analýza, skript nebo schéma]. Nic neupravuj. Vypiš tvrzení, která nejsou doložená, místa, kde může být chybná metoda nebo interpretace, a předpoklady, které mohou být mylné. Seřaď je podle závažnosti a u každého napiš, co mám ověřit v primárním zdroji.",s:[],n:[]},
+{id:"E1",tag:"E1",t:"Navrhnout pokus",d:"Z vašeho úkolu udělá malý, konkrétní pokus: co vyzkoušet, na čem a jak poznat, že to funguje.",
+p:"Pomoz mi z úkolu [popis] udělat malý pokus. Navrhni, co přesně vyzkouším, na jakém skutečném vstupu, jak poznám, že to funguje, a co si zapíšu. Ptej se po jedné. Navrhni nejmenší rozumný pokus, ne celý systém.",s:[],n:[]}
+];
+const ALL=[...P1,...P2];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const toastEl=document.getElementById("toast");let tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),2200)}
+async function copy(text,label){
+  try{await navigator.clipboard.writeText(text);toast(label||"Zkopírováno");return}catch(e){}
+  const f=document.getElementById("fallback");f.value=text;f.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  toast(ok?(label||"Zkopírováno"):"Kopírování se nepovedlo. Označte text promptu ručně.");
+}
+const lab=x=>x.tag.length<=2?"Prompt "+x.tag:x.tag;
+function md(x){
+  const S=x.s||[];
+  let o="# "+(x.tag.length<=2?x.tag+" · ":"")+x.t+"\n\n"+x.d+"\n";
+  if(x.w)o+="\n**Kam prompt vložit:** "+x.w+"\n";
+  o+="\n## Prompt\n\n```text\n"+x.p+"\n```\n";
+  if(x.o)o+="\n**Co vám vznikne:** "+x.o+"\n";
+  if(S.length)o+="\n## Postup\n\n"+S.map((s,i)=>(i+1)+". "+s).join("\n")+"\n";
+  if(x.tip)o+="\n> "+x.tip+"\n";
+  return o;
+}
+function save(name,text){
+  if(inFrame){copy(text,"Markdown zkopírován. Vložte ho do souboru .md.");return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/markdown;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("Stahuji "+name);
+}
+const allMd=()=>"# AI v akademické práci · prompty na vyzkoušení\n\nVladimíra Jurasová, FŽP ČZU\n\nVkládejte jen podklady, které v daném nástroji smíte zpracovat.\n\n"+ALL.map(md).join("\n---\n\n");
+const head=document.getElementById("head"), view=document.getElementById("view");
+const tile=x=>`<a class="tile" href="#${x.id}"><p class="eyebrow">${esc(lab(x))}</p><h3>${esc(x.t)}</h3><p class="d">${esc(x.d)}</p><span class="go">Otevřít prompt →</span></a>`;
+function hub(){
+  document.title="AI v akademické práci";
+  head.innerHTML=`<p class="byline">Vladimíra Jurasová · Praktická sada</p>
+  <h1>AI v akademické práci</h1>
+  <p class="lead">Prompty na vyzkoušení na vaší vlastní práci. Vyberte situaci, otevřete prompt a vložte ho do AI nástroje: AI se doptá na to, co potřebuje, a provede vás krok za krokem. Výsledek vždy zkontrolujte, než budete pokračovat.</p>
+  <div class="actions"><button type="button" class="btn primary" data-act="mdall">${inFrame?"Kopírovat všechny prompty .md":"Stáhnout všechny prompty"}</button><button type="button" class="btn" data-act="copyall">Kopírovat vše pro AI</button></div>
+  <div class="notice"><p><b>Před vložením podkladů</b> ověřte, že je v daném nástroji smíte zpracovat. Neveřejná data a osobní údaje patří jen do schváleného prostředí. AI může přesvědčivě chybovat; konečný výsledek přijímáte podle vlastní odborné kontroly.</p></div>`;
+  view.innerHTML=`<section class="grp"><h2>Kontext, podklady a kontrola</h2><p>Delší prompty, které vás provedou celým postupem.</p><div class="tiles">${P1.map(tile).join("")}</div></section>
+  <section class="grp"><h2>Z 1. setkání</h2><p>Krátké prompty ze slidů. Na slidech je najdete pod stejným označením.</p><div class="tiles">${P2.map(tile).join("")}</div></section>`;
+}
+function detail(x){
+  document.title=x.t+" · AI v akademické práci";
+  const i=ALL.indexOf(x), prev=ALL[i-1], next=ALL[i+1];
+  head.innerHTML=`<p class="byline"><a href="#">Vladimíra Jurasová · AI v akademické práci</a></p>`;
+  const S=x.s||[];
+  view.innerHTML=`<article class="detail">
+   <a class="back" href="#">← Všechny prompty</a>
+   <p class="eyebrow">${esc(lab(x))}</p><h2>${esc(x.t)}</h2><p class="d">${esc(x.d)}</p>
+   <div class="actions"><button type="button" class="btn primary" data-act="copy" data-id="${x.id}">Kopírovat prompt</button><button type="button" class="btn" data-act="md" data-id="${x.id}">${inFrame?"Kopírovat .md":"Stáhnout .md"}</button></div>
+   ${x.w?`<h3>Kam prompt vložit</h3><p>${esc(x.w)}</p>`:""}
+   <h3>Prompt</h3><div class="ptxt">${esc(x.p)}</div>
+   ${x.o?`<h3>Co vám vznikne</h3><p>${esc(x.o)}</p>`:""}
+   ${S.length?`<h3>Postup</h3><ol>${S.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:""}
+   ${x.tip?`<p class="tip">${esc(x.tip)}</p>`:""}
+   <nav class="pager" aria-label="Další prompty">${prev?`<a href="#${prev.id}">← ${esc(prev.t)}</a>`:"<span></span>"}${next?`<a href="#${next.id}">${esc(next.t)} →</a>`:`<a href="#">Všechny prompty</a>`}</nav>
+  </article>`;
+}
+function route(){
+  const id=location.hash.slice(1);
+  const x=ALL.find(y=>y.id===id);
+  if(x)detail(x);else hub();
+  window.scrollTo(0,0);
+}
+document.body.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;
+  const a=b.dataset.act, x=ALL.find(y=>y.id===b.dataset.id);
+  if(a==="copy"&&x)copy(x.p,"Prompt zkopírován");
+  else if(a==="md"&&x)save("prompt-"+x.id+".md",md(x));
+  else if(a==="mdall")save("prompty-ai-v-akademicke-praci.md",allMd());
+  else if(a==="copyall")copy("Níže jsou prompty, které chci používat ve své práci. Zatím nic nespouštěj. Pomoz mi vybrat, se kterým začít, a ptej se po jedné otázce.\n\n"+ALL.map(x=>"## "+x.t+"\n"+x.p).join("\n\n"),"Všechny prompty zkopírovány");
+});
+window.addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>
